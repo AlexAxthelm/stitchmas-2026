@@ -1,0 +1,12 @@
+/* A fixed-size repeat keeps the bulbs evenly spaced on every screen width.
+   The strand hangs into the header's padding without taking pointer events. */
+.stitchmas-lights {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -14px;
+  z-index: 1;
+  height: 24px;
+  pointer-events: none;
+  background: url("../assets/stitchmas-lights.svg") repeat-x center top / 160px
+    24px;
+}
