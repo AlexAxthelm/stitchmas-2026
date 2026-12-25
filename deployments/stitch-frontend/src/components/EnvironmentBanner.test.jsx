@@ -54,23 +54,28 @@ describe("EnvironmentBanner", () => {
     renderWithQueryClient(<EnvironmentBanner />);
 
     expect(screen.getByText("LOCAL Environment")).toBeInTheDocument();
+    expect(screen.getByText("Merry Stitchmas")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Show diagnostics" }),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("colophon-panel")).not.toBeInTheDocument();
   });
 
-  it("hides entirely for production", async () => {
-    setConfigForTests({
-      ...createMockConfig(),
-      appEnv: "production",
-    });
-    const { default: EnvironmentBanner } = await import("./EnvironmentBanner");
+  it.each(["production", " PROD ", "", "   "])(
+    "hides the banner and decorations for %j",
+    async (appEnv) => {
+      setConfigForTests({
+        ...createMockConfig(),
+        appEnv,
+      });
+      const { default: EnvironmentBanner } =
+        await import("./EnvironmentBanner");
 
-    const { container } = renderWithQueryClient(<EnvironmentBanner />);
+      const { container } = renderWithQueryClient(<EnvironmentBanner />);
 
-    expect(container).toBeEmptyDOMElement();
-  });
+      expect(container).toBeEmptyDOMElement();
+    },
+  );
 
   it("toggles the diagnostics panel open and closed", async () => {
     const user = userEvent.setup();
@@ -139,6 +144,7 @@ describe("EnvironmentBanner", () => {
       act(() => vi.advanceTimersByTime(2_000));
 
       expect(screen.getByRole("status")).toHaveTextContent(WAKING_TEXT);
+      expect(screen.queryByText("Merry Stitchmas")).not.toBeInTheDocument();
     });
 
     it("stays silent once the server has answered something, however slow a later request is", async () => {
@@ -155,6 +161,7 @@ describe("EnvironmentBanner", () => {
       act(() => vi.advanceTimersByTime(10_000));
 
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
+      expect(screen.getByText("Merry Stitchmas")).toBeInTheDocument();
     });
 
     it("clears the notice once the request lands", async () => {
@@ -169,6 +176,7 @@ describe("EnvironmentBanner", () => {
       fireEvent.click(screen.getByRole("button", { name: "Show diagnostics" }));
 
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
+      expect(screen.getByText("Merry Stitchmas")).toBeInTheDocument();
     });
   });
 });

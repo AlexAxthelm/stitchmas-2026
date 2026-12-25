@@ -97,6 +97,11 @@ npm run test:coverage
 
 ## Configuration
 
+This winter-break fork decorates the non-production environment banner with
+stationary Christmas lights and a “Merry Stitchmas” greeting on wider screens.
+The greeting yields to the server waking-up notice. Production still hides the
+entire banner, including its decorations.
+
 The frontend uses a split configuration model:
 
 - **Runtime browser config** is loaded from `public/config.json`

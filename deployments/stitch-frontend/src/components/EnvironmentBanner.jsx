@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import ColophonPanel from "./ColophonPanel";
 import { useConfig } from "../config/useConfig";
+import "./EnvironmentBanner.css";
 
 // Long enough that a healthy request never trips it, short enough that the user
 // gets an explanation before they start wondering whether the page is broken.
@@ -111,7 +112,7 @@ export default function EnvironmentBanner() {
   return (
     <div className="sticky top-0 z-50 w-full">
       <div
-        className={bannerAppearance.className}
+        className={`relative ${bannerAppearance.className}`}
         style={bannerAppearance.style}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 text-sm font-medium sm:px-6 lg:px-8">
@@ -126,7 +127,13 @@ export default function EnvironmentBanner() {
               <span role="status" className="min-w-0 truncate font-normal">
                 Server is waking up — this can take a few seconds.
               </span>
-            ) : null}
+            ) : (
+              <span className="hidden shrink-0 items-center gap-2 md:inline-flex">
+                <span aria-hidden="true">✦</span>
+                Merry Stitchmas
+                <span aria-hidden="true">✦</span>
+              </span>
+            )}
           </div>
 
           <button
@@ -139,6 +146,7 @@ export default function EnvironmentBanner() {
             {isOpen ? "Hide diagnostics" : "Show diagnostics"}
           </button>
         </div>
+        <div className="stitchmas-lights" aria-hidden="true" />
       </div>
 
       {isOpen ? (
