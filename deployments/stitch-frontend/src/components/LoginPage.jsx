@@ -1,8 +1,10 @@
 import { useAuth0 } from "@auth0/auth0-react";
 import Button from "./Button";
+import { useIsFestive } from "../config/festive";
 
 export default function LoginPage() {
   const { loginWithRedirect } = useAuth0();
+  const isFestive = useIsFestive();
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas px-6">
@@ -13,6 +15,13 @@ export default function LoginPage() {
         <p className="mt-1 font-mono text-xs text-ink-muted">
           oil-and-gas asset data platform
         </p>
+        {isFestive ? (
+          <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-pine">
+            <span aria-hidden="true">✦</span>
+            Merry Stitchmas and happy holidays
+            <span aria-hidden="true">✦</span>
+          </p>
+        ) : null}
         <p className="mb-6 mt-5 text-sm leading-6 text-ink-muted">
           Integrate diverse datasets, apply AI-driven enrichment with human
           review, and deliver curated, trustworthy data.

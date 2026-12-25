@@ -1,0 +1,58 @@
+/* Five tiled layers of flakes, each drifting down exactly one tile per loop
+   so the animation repeats seamlessly at five different speeds. */
+.stitchmas-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      circle at 20px 30px,
+      rgb(255 255 255 / 0.7) 1.5px,
+      transparent 2px
+    ),
+    radial-gradient(
+      circle at 90px 70px,
+      rgb(255 255 255 / 0.45) 1px,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      circle at 150px 15px,
+      rgb(255 255 255 / 0.55) 2px,
+      transparent 2.5px
+    ),
+    radial-gradient(
+      circle at 45px 55px,
+      rgb(255 255 255 / 0.6) 1.25px,
+      transparent 1.75px
+    ),
+    radial-gradient(
+      circle at 110px 40px,
+      rgb(255 255 255 / 0.5) 1.5px,
+      transparent 2px
+    );
+  background-size:
+    180px 100px,
+    120px 90px,
+    200px 110px,
+    140px 80px,
+    160px 120px;
+  animation: stitchmas-snowfall 9s linear infinite;
+}
+
+@keyframes stitchmas-snowfall {
+  to {
+    background-position:
+      0 100px,
+      0 90px,
+      0 110px,
+      0 80px,
+      0 120px;
+  }
+}
+
+/* Keep the flakes but hold them still for anyone who prefers less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .stitchmas-snow {
+    animation: none;
+  }
+}
