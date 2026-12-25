@@ -45,9 +45,8 @@ python -m stitch.api.db.read_model.rebuild --ids 123 456
   `--ids` is enough). Either one changes answers without going through the
   write paths; otherwise the next scheduled rebuild repairs it within 6 hours.
 - **Where to run it:** with the same code the API is running. For a deployed
-  lane, run the deployed `api` image the same way CI does (see
-  `.github/workflows/rebuild-read-model.yml`), with the lane's `POSTGRES_*`
-  variables, as `stitch_app`:
+  lane, run the deployed `api` image with the lane's `POSTGRES_*` variables,
+  as `stitch_app`:
 
   ```bash
   docker run --rm -e POSTGRES_HOST -e POSTGRES_PORT -e POSTGRES_DB -e POSTGRES_USER -e POSTGRES_PASSWORD -e PGSSLMODE <api-image> python -m stitch.api.db.read_model.rebuild
@@ -153,14 +152,6 @@ Medians of 7 runs, full action call; both columns return identical results.
   computed by the old code until the post-deploy rebuild finishes. This only
   matters for a deploy that changes how answers are computed; the next rebuild
   (within 6 hours) corrects it.
-- **The scheduled rebuild** (`.github/workflows/scheduled-rebuild-read-model.yml`)
-  runs from `main`, but the `production` GitHub Environment only accepts
-  deployments from the `production` branch. So the scheduled run rebuilds
-  `main` and starts the same workflow on the `production` branch, which only
-  works once a release has carried the workflow there; that production run
-  shows as a separate run in the Actions tab. Each run uses its deployment's
-  image tag: if a deploy pushed its image and then failed, that tag is ahead
-  of the running code until the next successful deploy.
 - **Incremental `--since` repair** is not implemented: no timestamp can reliably
   catch every kind of change (STIT-809).
 - **Sorting by fields other than `name`** has no index (30–100 ms). Add

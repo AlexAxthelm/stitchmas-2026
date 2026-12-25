@@ -11,9 +11,8 @@ const WARMING_DELAY_MS = 2000;
  * True once a request has been in flight long enough to look like a stall, and
  * only while a stall is plausibly a container starting up.
  *
- * Most deployments let their Container Apps scale to zero when idle (see
- * `deployments/CI_DEPLOYMENTS.md`), so the first request of a session waits for
- * a container to start. There is nothing to fix in that moment -- it just needs
+ * Most deployments let their Container Apps scale to zero when idle, so the
+ * first request of a session waits for a container to start. There is nothing to fix in that moment -- it just needs
  * saying, so the wait reads as "starting up" rather than "nothing is happening".
  *
  * It is deliberately silent once anything has come back from the server. A slow
