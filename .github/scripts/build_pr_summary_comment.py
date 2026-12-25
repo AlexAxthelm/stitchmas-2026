@@ -39,7 +39,7 @@ def build_comment_body(root: Path) -> str:
             short_sha = git_sha[:7]
             break
 
-    title = "## CD summary"
+    title = "## Build summary"
     if short_sha:
         title = f"{title} `{short_sha}`"
 
