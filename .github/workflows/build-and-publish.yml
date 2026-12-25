@@ -1,0 +1,132 @@
+name: Build and Publish
+
+# The build half of the upstream CD pipeline: it builds the frontend and the
+# Docker images, publishes the images to GitHub Packages (ghcr.io), and checks
+# the database migrations against a throwaway Postgres. It deploys nothing:
+# this fork has no Azure resources, so the deploy jobs were removed.
+
+on:
+  pull_request:
+    # labeled/unlabeled are included so toggling the 'no-deploy' label (see the
+    # resolve-context guard) takes effect immediately instead of waiting for the
+    # next push. The default types must be listed explicitly once any are named.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main, production]
+  workflow_dispatch:
+
+# Serialize per PR (or per pushed ref) so a new commit -- or the 'no-deploy'
+# label event -- supersedes an in-flight run for the same target. The group
+# key deliberately omits the event type so 'labeled' and 'synchronize' share a
+# lane and can cancel each other; github.workflow keeps this separate from the
+# node/python check workflows.
+#
+# cancel-in-progress fires for code changes (synchronize/opened/reopened) and for
+# the 'no-deploy' label specifically, but NOT for other label changes: this
+# workflow triggers on every labeled/unlabeled event, and adding an unrelated
+# label (e.g. 'bug') must not interrupt and restart an in-flight run. Non-PR
+# events (push/dispatch to main/production) are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: >-
+    ${{ github.event_name == 'pull_request'
+    && ((github.event.action != 'labeled' && github.event.action != 'unlabeled')
+    || github.event.label.name == 'no-deploy') }}
+
+jobs:
+  # Publishing images needs a GITHUB_TOKEN that can write packages, which the
+  # pull_request event withholds from two kinds of PR: PRs opened from a fork
+  # and bot-authored PRs (Dependabot in particular). Gate on both so those PRs
+  # skip the pipeline instead of failing: require the PR to originate from this
+  # repo (not a fork) and to be authored by a human -- user.type == 'User'
+  # excludes every bot, current or future, with no denylist to maintain.
+  #
+  # A PR labeled 'no-deploy' opts out of this pipeline entirely: the guard
+  # fails, resolve-context is skipped, and the rest of the pipeline skips with
+  # it. The language-level checks (Node / Python workflows) are separate and
+  # still run. Toggling the label re-runs this workflow (see on.pull_request.types
+  # above).
+  #
+  # Every job transitively needs resolve-context, so skipping it here skips the
+  # rest -- except comment-summary, whose always() condition ignores skipped
+  # dependencies and so repeats this guard explicitly.
+  resolve-context:
+    if: >-
+      ${{ github.event_name != 'pull_request'
+      || (github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.type == 'User'
+      && !contains(github.event.pull_request.labels.*.name, 'no-deploy')) }}
+    uses: ./.github/workflows/resolve-deployment-context.yml
+
+  build-frontend:
+    name: "Build frontend"
+    needs: [resolve-context]
+    uses: ./.github/workflows/node-build.yml
+    secrets: inherit
+
+  build-api-docker-image:
+    name: "Build and publish API"
+    needs: [resolve-context]
+    uses: ./.github/workflows/build-and-push-Docker-image.yml
+    secrets: inherit
+    permissions:
+      packages: write
+      contents: read
+    with:
+      dockerfile: deployments/api/Dockerfile
+      image-name: ${{ github.event.repository.name }}-api
+      image-tag: ${{ needs.resolve-context.outputs.deployment-name }}
+
+  check-db-migrations:
+    name: "Check DB Migrations (clean)"
+    needs: [build-api-docker-image]
+    uses: ./.github/workflows/check-alembic.yml
+    permissions:
+      contents: read
+      packages: read
+    with:
+      full-image-name: ${{ needs.build-api-docker-image.outputs.digest-image-name }}
+
+  build-stitch-llm-docker-image:
+    name: "Build and publish Stitch LLM"
+    needs: [resolve-context]
+    uses: ./.github/workflows/build-and-push-Docker-image.yml
+    secrets: inherit
+    permissions:
+      packages: write
+      contents: read
+    with:
+      dockerfile: deployments/stitch-llm/Dockerfile
+      image-name: ${{ github.event.repository.name }}-stitch-llm
+      image-tag: ${{ needs.resolve-context.outputs.deployment-name }}
+
+  build-seed-docker-image:
+    name: "Build and publish Seed"
+    # Upstream only seeds development deployments (other lanes are populated by
+    # the ETL pipelines), so the seed image is only built for that lane.
+    if: ${{ needs.resolve-context.outputs.deployment-lane == 'development' }}
+    needs: [resolve-context]
+    uses: ./.github/workflows/build-and-push-Docker-image.yml
+    secrets: inherit
+    permissions:
+      packages: write
+      contents: read
+    with:
+      dockerfile: deployments/seed/Dockerfile
+      image-name: ${{ github.event.repository.name }}-seed
+      image-tag: ${{ needs.resolve-context.outputs.deployment-name }}
+
+  comment-summary:
+    # always() ignores the resolve-context guard's skips, so repeat it here too --
+    # including the 'no-deploy' exclusion, so a skipped pipeline posts no summary.
+    if: >-
+      ${{ always() && github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.type == 'User'
+      && !contains(github.event.pull_request.labels.*.name, 'no-deploy') }}
+    uses: ./.github/workflows/comment-pr-summary.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      pull-requests: write
+    needs: [resolve-context, build-api-docker-image, build-stitch-llm-docker-image, build-seed-docker-image]
