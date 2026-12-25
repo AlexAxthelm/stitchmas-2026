@@ -106,6 +106,7 @@ Outside production, the same festive spirit adds:
 
 - a “Merry Stitchmas” greeting on the login page;
 - gentle snowfall behind the app header, held still for reduced motion;
+- a 🎄 after “Stitch” in the browser tab title.
 
 The frontend uses a split configuration model:
 
