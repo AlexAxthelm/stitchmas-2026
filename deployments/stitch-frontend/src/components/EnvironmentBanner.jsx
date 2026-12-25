@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import ColophonPanel from "./ColophonPanel";
 import { useConfig } from "../config/useConfig";
+import { isProductionEnv } from "../config/festive";
 import "./EnvironmentBanner.css";
 
 // Long enough that a healthy request never trips it, short enough that the user
@@ -61,11 +62,6 @@ function useIsWarmingUp(delayMs = WARMING_DELAY_MS) {
 
 function normalizeEnvLabel(value) {
   return (value ?? "").trim();
-}
-
-function isProductionEnv(label) {
-  const normalized = label.toLowerCase();
-  return normalized === "production" || normalized === "prod";
 }
 
 function getBannerAppearance(label) {

@@ -1,13 +1,14 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useAuth0 } from "@auth0/auth0-react";
-import { auth0TestDefaults } from "../test/utils";
+import { setConfigForTests } from "../config/env";
+import { auth0TestDefaults, renderWithQueryClient } from "../test/utils";
 import LoginPage from "./LoginPage";
 
 describe("LoginPage", () => {
   it("renders app name and description", () => {
-    render(<LoginPage />);
+    renderWithQueryClient(<LoginPage />);
 
     expect(screen.getByText("Stitch")).toBeInTheDocument();
     expect(
@@ -15,8 +16,28 @@ describe("LoginPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("wishes a merry Stitchmas outside production", () => {
+    renderWithQueryClient(<LoginPage />);
+
+    expect(
+      screen.getByText("Merry Stitchmas and happy holidays"),
+    ).toBeInTheDocument();
+  });
+
+  it.each(["production", " PROD ", ""])(
+    "keeps the greeting out of %j",
+    (appEnv) => {
+      setConfigForTests({ appEnv });
+      renderWithQueryClient(<LoginPage />);
+
+      expect(
+        screen.queryByText("Merry Stitchmas and happy holidays"),
+      ).not.toBeInTheDocument();
+    },
+  );
+
   it("links to the user guide", () => {
-    render(<LoginPage />);
+    renderWithQueryClient(<LoginPage />);
 
     expect(
       screen.getByRole("link", { name: /read the user guide/i }),
@@ -31,7 +52,7 @@ describe("LoginPage", () => {
     });
 
     const user = userEvent.setup();
-    render(<LoginPage />);
+    renderWithQueryClient(<LoginPage />);
     await user.click(
       screen.getByRole("button", { name: /log in to continue/i }),
     );

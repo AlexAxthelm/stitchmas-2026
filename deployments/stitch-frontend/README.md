@@ -102,6 +102,10 @@ stationary Christmas lights and a “Merry Stitchmas” greeting on wider screen
 The greeting yields to the server waking-up notice. Production still hides the
 entire banner, including its decorations.
 
+Outside production, the same festive spirit adds:
+
+- a “Merry Stitchmas” greeting on the login page;
+
 The frontend uses a split configuration model:
 
 - **Runtime browser config** is loaded from `public/config.json`
