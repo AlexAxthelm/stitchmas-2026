@@ -1,5 +1,6 @@
 import { Routes, Route, Link, NavLink } from "react-router";
 import EnvironmentBanner from "./components/EnvironmentBanner";
+import HeaderSnow from "./components/HeaderSnow";
 import HomePage from "./pages/HomePage";
 import ResourceDetailPage from "./pages/ResourceDetailPage";
 import EntityLinkagePage from "./pages/EntityLinkagePage";
@@ -64,8 +65,9 @@ function App() {
     <div className="min-h-screen bg-canvas text-ink">
       <EnvironmentBanner />
 
-      <header className="border-b border-energy/60 bg-bluespruce">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:px-6 lg:px-8">
+      <header className="relative border-b border-energy/60 bg-bluespruce">
+        <HeaderSnow />
+        <div className="relative mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               to="/"
