@@ -19,10 +19,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check-rulesets:
-    name: "Check Rulesets"
-    uses: ./.github/workflows/admin-check_rulesets.yml
-
   pattern-scan:
     name: "Check for forbidden patterns"
     uses: ./.github/workflows/admin-forbidden-patterns.yml
@@ -30,17 +26,3 @@ jobs:
   no-plan-file:
     name: "Check for committed plan files"
     uses: ./.github/workflows/admin-no-plan-file.yml
-
-  pr-size:
-    name: "Check PR size"
-    uses: ./.github/workflows/admin-pr-size.yml
-    with:
-      # Release promotions (next -> production ) and backmerges
-      # (production -> main) aggregate already-reviewed work.
-      exempt_head_branches: |
-        main
-        next
-        production
-      ignore: |
-        **/uv.lock
-        **/package-lock.json

@@ -36,10 +36,9 @@ export function AppProviders({ config, children }) {
         // so this raises the impact of an XSS vulnerability. It is mitigated by
         // refresh-token rotation (Auth0 tenant) and by not injecting untrusted
         // HTML into the DOM. NOTE: a Content-Security-Policy — the main defense
-        // against XSS reaching this storage — is not yet in place (none in
-        // staticwebapp.config.json) and is recommended hardening, tracked as a
-        // follow-up. Avoid widening token exposure (e.g. logging tokens)
-        // without revisiting this.
+        // against XSS reaching this storage — is not yet in place and is
+        // recommended hardening, tracked as a follow-up. Avoid widening token
+        // exposure (e.g. logging tokens) without revisiting this.
         cacheLocation="localstorage"
       >
         <QueryClientProvider client={queryClient}>

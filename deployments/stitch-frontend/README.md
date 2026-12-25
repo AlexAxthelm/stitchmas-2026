@@ -535,13 +535,12 @@ Filter fields are configured in `src/config/filters.js`. Add one by appending an
 
 Active filter selections are displayed as removable chips beneath the dropdowns.
 
-## Deployment: Azure Static Web Apps
+## Deployment
 
 ### Prerequisites
 
 - API deployed and reachable
 - Auth0 application created
-- GitHub repository with Actions enabled
 
 ---
 
@@ -560,18 +559,7 @@ Recommended deploy sequence:
 
 ---
 
-### Canonical Values (Example)
-
-```text
-SWA_NAME=stitch-frontend-demo-02
-RESOURCE_GROUP=STITCH-DEV-RG
-API_URL=https://stitch-db-demo-02.<region>.azurecontainerapps.io/api/v1
-AUTH0_DOMAIN=rmi-spd.us.auth0.com
-AUTH0_CLIENT_ID=<public-client-id>
-AUTH_AUDIENCE=https://stitch-api.local
-```
-
-Example runtime config:
+### Example runtime config
 
 ```json
 {
@@ -585,47 +573,11 @@ Example runtime config:
 
 ---
 
-### Create Static Web App (Portal)
-
-- Subscription: RMI-PROJECT-STITCH-SUB
-- Resource Group: STITCH-DEV-RG
-- Name: stitch-frontend-demo-02
-- Plan: Free
-- Source: Other (CI configured manually)
-
-Deployment Authorization Policy: Deployment Token
-
----
-
-### Configure GitHub Secret
-
-Azure Portal → Manage Deployment Token
-
-Add token as GitHub repository secret:
-
-```text
-AZURE_STATIC_WEB_APPS_DEPLOY_TOKEN
-```
-
-Push branch or open PR to trigger workflow.
-
----
-
-### Expected State Before Auth0 Configuration
-
-You should see the Stitch login page.
-
-Attempting login will produce an Auth0 callback error.
-
-This is expected until callback URLs are configured.
-
----
-
 ### Configure Auth0 Callback URLs
 
 Auth0 Dashboard → Applications → Settings
 
-Add your SWA URL to:
+Add the frontend's URL to:
 
 - Allowed Callback URLs
 - Allowed Logout URLs
@@ -639,22 +591,18 @@ not match.
 Example:
 
 ```text
-https://<your-swa>.azurestaticapps.net
+https://<your-frontend-host>
 ```
 
 Because the origin is whatever the browser is on, **every hostname the app is
-served from needs its own entry** — the generated `azurestaticapps.net`
-hostname, each PR preview hostname, and any custom domain:
+served from needs its own entry**, including each preview hostname and any
+custom domain:
 
 ```text
 https://stitch.rmi.org
 ```
 
 Save.
-
-Register a custom domain here _before_ pointing the lane's
-`FRONTEND_PRODUCTION_URL` at it, or sign-in breaks on the first deploy. See
-"Custom domains" in [`../CI_DEPLOYMENTS.md`](../CI_DEPLOYMENTS.md).
 
 ---
 

@@ -1,9 +1,8 @@
 /**
  * Wake the backend before the user needs it.
  *
- * Most deployments let their Container Apps scale to zero when idle (see
- * `deployments/CI_DEPLOYMENTS.md`), so the first request of a session pays a
- * cold start. Bootstrap is the earliest useful moment to trigger one: it runs
+ * Most deployments let their Container Apps scale to zero when idle, so the
+ * first request of a session pays a cold start. Bootstrap is the earliest useful moment to trigger one: it runs
  * before Auth0 mounts, so the container starts while the user is still being
  * redirected through login, and by the time the first real query fires the API
  * may already be serving.
