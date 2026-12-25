@@ -41,6 +41,10 @@ jobs:
   # repo (not a fork) and to be authored by a human -- user.type == 'User'
   # excludes every bot, current or future, with no denylist to maintain.
   #
+  # The one bot let through is alexaxthelm-agent[bot], the coding agent that
+  # opens PRs in this fork. Its PRs come from branches in this repo, so they get
+  # the same package-write token as a person's.
+  #
   # A PR labeled 'no-deploy' opts out of this pipeline entirely: the guard
   # fails, resolve-context is skipped, and the rest of the pipeline skips with
   # it. The language-level checks (Node / Python workflows) are separate and
@@ -49,12 +53,13 @@ jobs:
   #
   # Every job transitively needs resolve-context, so skipping it here skips the
   # rest -- except comment-summary, whose always() condition ignores skipped
-  # dependencies and so repeats this guard explicitly.
+  # dependencies and so repeats this guard explicitly. Keep the two in step.
   resolve-context:
     if: >-
       ${{ github.event_name != 'pull_request'
       || (github.event.pull_request.head.repo.full_name == github.repository
-      && github.event.pull_request.user.type == 'User'
+      && (github.event.pull_request.user.type == 'User'
+      || github.event.pull_request.user.login == 'alexaxthelm-agent[bot]')
       && !contains(github.event.pull_request.labels.*.name, 'no-deploy')) }}
     uses: ./.github/workflows/resolve-deployment-context.yml
 
@@ -122,7 +127,8 @@ jobs:
     if: >-
       ${{ always() && github.event_name == 'pull_request'
       && github.event.pull_request.head.repo.full_name == github.repository
-      && github.event.pull_request.user.type == 'User'
+      && (github.event.pull_request.user.type == 'User'
+      || github.event.pull_request.user.login == 'alexaxthelm-agent[bot]')
       && !contains(github.event.pull_request.labels.*.name, 'no-deploy') }}
     uses: ./.github/workflows/comment-pr-summary.yml
     secrets: inherit
